@@ -4,9 +4,9 @@
 	decompiled by ergonomy_joe in 2018
 */
 #include "NEWFF7/ff7.h"
-#include "NEWFF7/loadmenu.h"
-#include "NEWFF7/menu_data.h"
-#include "NEWFF7/field_data.h"
+#include "NEWFF7/08_FF7MENU/loadmenu.h"
+#include "NEWFF7/08_FF7MENU/menu_data.h"
+#include "NEWFF7/05_FIELD/field_data.h"
 
 #include "fontinfo.h"
 
@@ -167,11 +167,11 @@ unsigned char D_00CC165C;//index in pseudo-random table
 unsigned char  D_00CC1660;
 ////////////////////////////////////////
 //====---- chocobo ----====
-extern void C_0076DBD1(struct t_aa0 *);//chocobo[UPDATE][callback]
-extern void C_0076DCAB(int, int, int, struct t_aa0 *);//chocobo[ONMOUSE][callback]
-extern void C_0076DCB5(int, int, int, struct t_aa0 *);//chocobo[ONKEY][callback]
-extern void C_0076D597(struct t_aa0 *);//chocobo[BEGIN][callback]
-extern void C_0076DA88(struct t_aa0 *);//chocobo[END][callback]
+/*C_0076DBD1*/extern void CHOCO_UPDATE(struct t_aa0 *);
+/*C_0076DCAB*/extern void CHOCO_ONMOUSE(int, int, int, struct t_aa0 *);
+/*C_0076DCB5*/extern void CHOCO_ONKEY(int, int, int, struct t_aa0 *);
+/*C_0076D597*/extern void CHOCO_BEGIN(struct t_aa0 *);
+/*C_0076DA88*/extern void CHOCO_END(struct t_aa0 *);
 ////////////////////////////////////////
 extern void C_0076B850(const char *);//chocobo:set path
 extern void C_0076D320(int, int);//ch_app:set screen info
@@ -356,8 +356,8 @@ void C_00408EDC(struct t_aa0 *bp08) {
 	}
 }
 
-//MainDispatcher[BEGIN][callback]
-void C_00408FA6(struct t_aa0 *bp08) {
+//[callback]
+/*C_00408FA6*/void MAIN_BEGIN(struct t_aa0 *bp08) {
 	//TODO
 	//-- important! for field --
 	C_00408074();//main:before field?
@@ -365,18 +365,18 @@ void C_00408FA6(struct t_aa0 *bp08) {
 	D_00DB958C = FONTINFO;//from C_00401018:"init:load kernel files"
 	C_006C0F60();//init system menu?
 	//-- --
-	C_0076D597(bp08);//chocobo[BEGIN][callback]
+	CHOCO_BEGIN(bp08);
 }
 
-//MainDispatcher[END][callback]
-void C_004090C7(struct t_aa0 *bp08) {
-	C_0076DA88(bp08);//chocobo[END][callback]
+//[callback]
+/*C_004090C7*/void MAIN_END(struct t_aa0 *bp08) {
+	CHOCO_END(bp08);
 }
 
-//MainDispatcher[UPDATE][callback]
-void C_004090E6(struct t_aa0 *bp08) {
+//[callback]
+/*C_004090E6*/void MAIN_UPDATE(struct t_aa0 *bp08) {
 	MAIN_frameCount ++;
-	C_0076DBD1(bp08);//chocobo[UPDATE][callback]
+	CHOCO_UPDATE(bp08);
 }
 
 //on WM_ACTIVATE[callback]
@@ -395,22 +395,22 @@ int C_00409D7B(struct t_aa0 *bp08) {
 	return 1;
 }
 
-//MainDispatcher[ONMOUSE][callback]
-void C_00409DF1(int uMsg, int wParam, int lParam, struct t_aa0 *bp14) {
-	C_0076DCAB(uMsg, wParam, lParam, bp14);//chocobo[ONMOUSE][callback]
+//[callback]
+/*C_00409DF1*/void MAIN_ONMOUSE(int uMsg, int wParam, int lParam, struct t_aa0 *bp14) {
+	CHOCO_ONMOUSE(uMsg, wParam, lParam, bp14);
 }
 
-//MainDispatcher[ONKEY][callback]
-void C_00409E39(int uMsg, int wParam, int lParam, struct t_aa0 *bp14) {
+//[callback]
+/*C_00409E39*/void MAIN_ONKEY(int uMsg, int wParam, int lParam, struct t_aa0 *bp14) {
 	//TODO
 #ifndef KEYINPUT_ASYNC
 	patch_RefreshInput(uMsg, wParam, lParam);
 #endif
-	C_0076DCB5(uMsg, wParam, lParam, bp14);//chocobo[ONKEY][callback]
+	CHOCO_ONKEY(uMsg, wParam, lParam, bp14);
 }
 
 //main:some base init/config?
-void C_0040A091(int unused1, int unused2) {
+/*C_0040A091*/void main(int argc, char **argv) {
 	struct {
 		STARTUPINFO local_104;
 		DWORD local_87;
@@ -500,16 +500,16 @@ void C_0040A091(int unused1, int unused2) {
 		C_004069FD(lolo.local_6);//prepare graphic driver?
 		//-- set some major callbacks --
 		lolo.local_6->f_9f0.f_00 = C_004089C5;//MainDispatcher[MAIN_INIT][callback]
-		lolo.local_6->f_9f0.f_10 = C_004090E6;//MainDispatcher[UPDATE][callback]
+		lolo.local_6->f_9f0.f_10 = MAIN_UPDATE;
 		lolo.local_6->f_9f0.f_04 = C_00408EDC;//MainDispatcher[MAIN_CLEAN][callback]
-		lolo.local_6->f_9f0.f_08 = C_00408FA6;//MainDispatcher[BEGIN][callback]
-		lolo.local_6->f_9f0.f_0c = C_004090C7;//MainDispatcher[END][callback]
+		lolo.local_6->f_9f0.f_08 = MAIN_BEGIN;
+		lolo.local_6->f_9f0.f_0c = MAIN_END;
 		lolo.local_6->f_a28 = C_00409CF2;//on WM_ACTIVATE[callback]
 		lolo.local_6->f_a2c = C_00409D66;//on WM_DEVICECHANGE[callback]
 		lolo.local_6->f_a58 = C_006C0E2D;//on "Exit box"?[callback]
 		lolo.local_6->f_a5c = C_00409D7B;//on <CTRL+Q>?[callback]
-		lolo.local_6->f_9f0.f_14 = C_00409DF1;//MainDispatcher[ONMOUSE][callback]
-		lolo.local_6->f_9f0.f_18 = C_00409E39;//MainDispatcher[ONKEY][callback]
+		lolo.local_6->f_9f0.f_14 = MAIN_ONMOUSE;
+		lolo.local_6->f_9f0.f_18 = MAIN_ONKEY;
 		C_0067656B(lolo.local_6);//directx:set some game object?
 	}
 }
@@ -853,7 +853,7 @@ unsigned short D_009AAD6C;
 struct t_battle_menu_06_B { char __00[6]; } D_009AC354[0x140];
 
 unsigned char D_00C068B4 = 0;
-struct t_menu_shop_local___ *D_00C06910 = 0;
+struct t_menu_shop_local_MATERIA *D_00C06910 = 0;
 unsigned char D_00C06914 = 0;
 unsigned short D_00C069B0[3];
 
@@ -919,20 +919,20 @@ void C_0061C577() {}
 int D_00E045EC;
 
 //====---- WORLD MAP ----====
-//WORLD MAP[UPDATE][callback]
-void C_0074BE49(struct t_aa0 *p) {
+//[callback]
+/*C_0074BE49*/void WORLD_UPDATE(struct t_aa0 *p) {
 }
-//WORLD MAP[ONMOUSE][callback]
-void C_0074BA80(int uMsg, int wParam, int lParam, struct t_aa0 *p) {
+//[callback]
+/*C_0074BA80*/void WORLD_ONMOUSE(int uMsg, int wParam, int lParam, struct t_aa0 *p) {
 }
-//WORLD MAP[ONKEY][callback]
-void C_0074BA85(int uMsg, int wParam, int lParam, struct t_aa0 *p) {
+//[callback]
+/*C_0074BA85*/void WORLD_ONKEY(int uMsg, int wParam, int lParam, struct t_aa0 *p) {
 }
-//WORLD MAP[BEGIN][callback]
-void C_0074BAF5(struct t_aa0 *p) {
+//[callback]
+/*C_0074BAF5*/void WORLD_BEGIN(struct t_aa0 *p) {
 }
-//WORLD MAP[END][callback]
-void C_0074BD77(struct t_aa0 *p) {
+//[callback]
+/*C_0074BD77*/void WORLD_END(struct t_aa0 *p) {
 }
 //====---- ----====
 #else
